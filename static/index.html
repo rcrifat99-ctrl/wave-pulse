@@ -1,0 +1,1369 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wave Pulse | Network Monitor</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1120;
+            color: #ffffff;
+            padding: 25px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #38bdf8;
+        }
+
+        .status {
+            background: #123c32;
+            color: #4ade80;
+            padding: 10px 18px;
+            border-radius: 20px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: #172033;
+            padding: 25px;
+            border-radius: 14px;
+            border: 1px solid #26344d;
+        }
+
+        .card h3 {
+            color: #94a3b8;
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+
+        .value {
+            font-size: 27px;
+            font-weight: bold;
+            color: #38bdf8;
+        }
+
+        .chart-box {
+            background: #172033;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            border: 1px solid #26344d;
+        }
+
+        .chart-box h2 {
+            margin-bottom: 20px;
+        }
+
+        canvas {
+            max-height: 300px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #64748b;
+            margin-top: 30px;
+        }
+    
+/* ===== WAVE PULSE FUTURISTIC THEME ===== */
+
+body {
+    background:
+        radial-gradient(circle at 10% 10%, #38206b 0%, transparent 35%),
+        radial-gradient(circle at 90% 20%, #063c63 0%, transparent 35%),
+        linear-gradient(135deg, #080b20, #10152f, #17102b);
+    color: #f5f7ff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px;
+    margin-bottom: 30px;
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 22px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+}
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo {
+    width: 65px;
+    height: 65px;
+    object-fit: contain;
+    border-radius: 16px;
+    filter: drop-shadow(0 0 12px #00d9ff);
+}
+
+.navbar h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    background: linear-gradient(90deg, #00eaff, #a875ff, #ff65bd);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.navbar p {
+    margin: 6px 0 0;
+    color: #b9c5e8;
+}
+
+.card {
+    background: rgba(255,255,255,0.075);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 20px;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.22);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 35px rgba(0,217,255,0.16);
+}
+
+button {
+    background: linear-gradient(100deg, #00cfff, #875cff, #f04ca7);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(111,95,255,0.3);
+}
+/* WAVE PULSE ANIMATION */
+
+@keyframes waveGlow {
+    0%, 100% {
+        box-shadow: 0 0 12px rgba(0, 234, 255, 0.15);
+    }
+    50% {
+        box-shadow: 0 0 28px rgba(168, 117, 255, 0.45);
+    }
+}
+
+@keyframes pulseGlow {
+    0%, 100% {
+        opacity: 0.75;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.04);
+    }
+}
+
+.logo {
+    animation: pulseGlow 3s ease-in-out infinite;
+}
+
+.card {
+    animation: waveGlow 4s ease-in-out infinite;
+}
+
+.status {
+    animation: pulseGlow 2s ease-in-out infinite;
+}
+.protocol-stats-card {
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    padding: 25px;
+    margin: 25px 0;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 0 25px rgba(56, 189, 248, 0.12);
+}
+
+.stats-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.stats-header h3 {
+    color: #ffffff;
+    margin: 0;
+}
+
+.live-indicator {
+    color: #4ade80;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.protocol-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.protocol-box {
+    padding: 20px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.protocol-box h3 {
+    margin-top: 0;
+}
+
+.protocol-box p {
+    display: flex;
+    justify-content: space-between;
+    color: #cbd5e1;
+}
+
+.tcp-box {
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.08);
+}
+
+.tcp-box h3 {
+    color: #38bdf8;
+}
+
+.udp-box {
+    border: 1px solid rgba(168, 85, 247, 0.4);
+    box-shadow: 0 0 15px rgba(168, 85, 247, 0.08);
+}
+
+.udp-box h3 {
+    color: #c084fc;
+}
+
+.protocol-box strong {
+    color: #ffffff;
+    font-size: 18px;
+}
+
+.total-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.total-stats div {
+    text-align: center;
+    padding: 16px 8px;
+    border-radius: 14px;
+    background: linear-gradient(
+        135deg,
+        rgba(56, 189, 248, 0.15),
+        rgba(168, 85, 247, 0.15)
+    );
+}
+
+.total-stats span {
+    display: block;
+    color: #cbd5e1;
+    font-size: 12px;
+}
+
+.total-stats strong {
+    display: block;
+    color: #ffffff;
+    font-size: 24px;
+    margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+    .protocol-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .total-stats {
+        grid-template-columns: 1fr;
+    }
+}
+.connection-card {
+    position: relative;
+    padding: 25px;
+    margin: 18px 0;
+    border-radius: 20px;
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: blur(15px);
+    transition: 0.3s ease;
+    overflow: hidden;
+}
+
+.connection-card:hover {
+    transform: translateY(-5px);
+}
+
+.connection-icon {
+    font-size: 35px;
+    margin-bottom: 12px;
+}
+
+.connection-card h3 {
+    color: #ffffff;
+    font-size: 20px;
+}
+
+.connection-card .value {
+    font-size: 25px;
+    font-weight: bold;
+    margin: 12px 0;
+}
+
+.connection-card p {
+    color: #cbd5e1;
+}
+
+.connection-label {
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.tcp-connection {
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.12);
+}
+
+.tcp-connection:hover {
+    box-shadow: 0 0 30px rgba(56, 189, 248, 0.3);
+}
+
+.tcp-connection .connection-icon {
+    color: #38bdf8;
+}
+
+.udp-connection {
+    border: 1px solid rgba(168, 85, 247, 0.5);
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.12);
+}
+
+.udp-connection:hover {
+    box-shadow: 0 0 30px rgba(168, 85, 247, 0.3);
+}
+
+.udp-connection .connection-icon {
+    color: #c084fc;
+}
+.ai-section-title {
+    color: #ffffff;
+    font-size: 26px;
+    margin: 30px 0 20px;
+    text-shadow: 0 0 15px rgba(56, 189, 248, 0.5);
+}
+
+.ai-dashboard {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.ai-card {
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
+    padding: 22px;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.07);
+    transition: 0.3s ease;
+    min-width: 0;
+}
+
+.ai-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(56, 189, 248, 0.5);
+    box-shadow: 0 0 25px rgba(56, 189, 248, 0.15);
+}
+
+.ai-card h3 {
+    color: #ffffff;
+    margin-top: 8px;
+    font-size: 17px;
+}
+
+.ai-card p,
+.ai-card li {
+    color: #cbd5e1;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.ai-card ul {
+    padding-left: 20px;
+}
+
+.ai-card-icon {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.health-card {
+    border-color: rgba(74, 222, 128, 0.4);
+    box-shadow: 0 0 20px rgba(74, 222, 128, 0.08);
+}
+
+.health-card .value {
+    color: #4ade80;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.ai-label {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.diagnosis-card {
+    border-color: rgba(168, 85, 247, 0.4);
+}
+
+.diagnosis-card .ai-card-icon {
+    color: #c084fc;
+}
+
+.recommendation-card {
+    grid-column: 1 / -1;
+    border-color: rgba(250, 204, 21, 0.35);
+    box-shadow: 0 0 20px rgba(250, 204, 21, 0.06);
+}
+
+@media (max-width: 650px) {
+    .ai-dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .recommendation-card {
+        grid-column: auto;
+    }
+}
+.wave-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 22px 28px;
+    margin-bottom: 25px;
+    background: rgba(8, 18, 45, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 20px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 0 25px rgba(56, 189, 248, 0.15);
+}
+
+.wave-logo {
+    width: 65px;
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(56, 189, 248, 0.1);
+    border: 2px solid #38bdf8;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.5);
+}
+
+.wave-logo svg {
+    width: 55px;
+    height: 55px;
+    filter: drop-shadow(0 0 6px #38bdf8);
+}
+
+.brand-text h1 {
+    color: #ffffff;
+    font-size: 32px;
+    margin: 0;
+    font-weight: 800;
+}
+
+.brand-text h1 span {
+    background: linear-gradient(90deg, #38bdf8, #c084fc);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.brand-text p {
+    color: #94a3b8;
+    font-size: 12px;
+    margin: 5px 0 0;
+}
+
+.header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+}
+
+.status-badge {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #4ade80;
+    font-weight: bold;
+    padding: 10px 17px;
+    border: 1px solid rgba(74, 222, 128, 0.4);
+    border-radius: 30px;
+    background: rgba(74, 222, 128, 0.08);
+}
+
+.status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 12px #4ade80;
+}
+
+.header-tagline {
+    color: #94a3b8;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+@media (max-width: 600px) {
+    .wave-header {
+        justify-content: center;
+        text-align: center;
+    }
+
+    .navbar-brand {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+.activity-chart-card {
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 20px;
+    padding: 25px;
+    margin: 25px 0;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 0 25px rgba(56, 189, 248, 0.12);
+}
+
+.activity-chart-card h3 {
+    color: #ffffff;
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.activity-chart-card canvas {
+    width: 100% !important;
+    max-height: 300px;
+}
+.performance-card {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(74, 222, 128, 0.4);
+    border-radius: 20px;
+    padding: 25px;
+    margin: 25px 0;
+    text-align: center;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 0 25px rgba(74, 222, 128, 0.12);
+}
+
+.performance-card h3 {
+    color: #ffffff;
+    margin-bottom: 20px;
+}
+
+.performance-score {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 8px;
+    margin: 15px 0;
+}
+
+.performance-score span {
+    color: #4ade80;
+    font-size: 55px;
+    font-weight: 800;
+}
+
+.performance-score small {
+    color: #94a3b8;
+    font-size: 18px;
+}
+
+.performance-bar {
+    width: 100%;
+    height: 14px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 20px 0;
+}
+
+#performanceFill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #38bdf8, #4ade80);
+    border-radius: 20px;
+    transition: width 0.6s ease;
+}
+
+#performanceStatus {
+    color: #cbd5e1;
+    font-size: 14px;
+}
+/* Wave Pulse - Final UI Polish */
+
+.ai-card,
+.connection-card,
+.protocol-stats-card,
+.activity-chart-card,
+.performance-card {
+    transition: all 0.3s ease;
+}
+
+.ai-card:hover,
+.connection-card:hover,
+.protocol-stats-card:hover,
+.activity-chart-card:hover,
+.performance-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(56, 189, 248, 0.65);
+    box-shadow:
+        0 8px 30px rgba(56, 189, 248, 0.15),
+        0 0 15px rgba(168, 85, 247, 0.08);
+}
+
+.ai-card h3,
+.connection-card h3,
+.activity-chart-card h3,
+.performance-card h3 {
+    letter-spacing: 0.3px;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+@media (max-width: 768px) {
+
+    body {
+        padding: 12px;
+    }
+
+    .wave-header {
+        flex-direction: column;
+        text-align: center;
+        padding: 18px;
+    }
+
+    .navbar-brand {
+        flex-direction: column;
+    }
+
+    .brand-text h1 {
+        font-size: 26px;
+    }
+
+    .header-right {
+        width: 100%;
+    }
+
+    .ai-dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .protocol-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .total-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .performance-card,
+    .activity-chart-card,
+    .protocol-stats-card {
+        padding: 18px;
+    }
+
+    .performance-score span {
+        font-size: 45px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+   <header class="navbar wave-header">
+
+    <div class="navbar-brand">
+
+        <div class="wave-logo">
+            <svg viewBox="0 0 100 100">
+                <path d="M5 52 H25 L37 25 L50 75 L63 35 L75 52 H95"
+                    fill="none"
+                    stroke="#38bdf8"
+                    stroke-width="6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"/>
+            </svg>
+        </div>
+
+        <div class="brand-text">
+            <h1>Wave <span>Pulse</span></h1>
+            <p>Smart Network Monitoring · Powered by AI</p>
+        </div>
+
+    </div>
+
+    <div class="header-right">
+
+        <div class="status-badge" id="status">
+            <span class="status-dot"></span>
+            Connecting...
+        </div>
+
+        <div class="header-tagline">
+            LIVE MONITORING
+        </div>
+
+    </div>
+
+</header>
+    <section class="cards">
+
+        <div class="card">
+            <h3>Download Speed</h3>
+            <div class="value" id="download">0 Mbps</div>
+        </div>
+
+        <div class="card">
+            <h3>Upload Speed</h3>
+            <div class="value" id="upload">0 Mbps</div>
+        </div>
+<div class="card">
+    <h3>Network Latency</h3>
+    <div class="value" id="latency">-- ms</div>
+</div>
+<div class="card">
+    <h3>Packet Loss</h3>
+    <div class="value" id="packetLoss">0%</div>
+</div>
+<div class="card">
+    <h3>Network Quality</h3>
+    <div class="value" id="networkQuality">Analyzing...</div>
+</div>
+        <div class="card">
+            <h3>Packets Received</h3>
+            <div class="value" id="received">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Packets Sent</h3>
+            <div class="value" id="sent">0</div>
+        </div>
+
+    </section>
+
+    <section class="chart-box">
+        <h2>📊 Network Traffic</h2>
+        <canvas id="networkChart"></canvas>
+    </section>
+
+<section class="chart-box" id="aiPanel">
+    <div class="connection-card tcp-connection">
+    <div class="connection-icon">🔌</div>
+    <h3>TCP Connection</h3>
+    <div class="value" id="tcpStatus">Checking...</div>
+    <p id="tcpMessage">Waiting for TCP test...</p>
+    <span class="connection-label">Transmission Control Protocol</span>
+</div>
+
+<div class="connection-card udp-connection">
+    <div class="connection-icon">📡</div>
+    <h3>UDP Connection</h3>
+    <div class="value" id="udpStatus">Checking...</div>
+    <p id="udpMessage">Waiting for UDP test...</p>
+    <span class="connection-label">User Datagram Protocol</span>
+</div>
+    <div class="protocol-grid"></div>
+
+        <div class="protocol-box tcp-box">
+            <h3>🔌 TCP Protocol</h3>
+            <p>Sent <strong id="tcpSent">0</strong></p>
+            <p>Received <strong id="tcpReceived">0</strong></p>
+            <p>Failed <strong id="tcpFailed">0</strong></p>
+        </div>
+
+        <div class="protocol-box udp-box">
+            <h3>📡 UDP Protocol</h3>
+            <p>Sent <strong id="udpSent">0</strong></p>
+            <p>Received <strong id="udpReceived">0</strong></p>
+            <p>Failed <strong id="udpFailed">0</strong></p>
+        </div>
+
+    </div><div class="protocol
+
+    <div class="total-stats">
+        <div>
+            <span>Total Sent</span>
+            <strong id="totalSent">0</strong>
+        </div>
+
+        <div>
+            <span>Total Received</span>
+            <strong id="totalReceived">0</strong>
+        </div>
+
+        <div>
+            <span>Total Failed</span>
+            <strong id="totalFailed">0</strong>
+        </div>
+    </div>
+    <span>Total Failed</span>
+    <strong id="totalFailed">0</strong>
+</div>
+<div class="performance-card">
+
+    <h3>⚡ Network Performance Score</h3>
+
+    <div class="performance-score">
+        <span id="performanceScore">--</span>
+        <small>/ 100</small>
+    </div>
+
+    <div class="performance-bar">
+        <div id="performanceFill"></div>
+    </div>
+
+    <p id="performanceStatus">
+        Analyzing network performance...
+    </p>
+
+</div>
+</div>
+<<h2 class="ai-section-title">🤖 NetGuardian AI Agent</h2>
+
+<div class="ai-dashboard">
+
+    <div class="ai-card health-card">
+        <div class="ai-card-icon">💚</div>
+        <h3>Network Health</h3>
+        <div class="value" id="aiHealth">Analyzing...</div>
+        <span class="ai-label">AI Health Monitoring</span>
+    </div>
+
+    <div class="ai-card diagnosis-card">
+        <div class="ai-card-icon">🧠</div>
+        <h3>AI Diagnosis</h3>
+        <p id="aiMessage">Waiting for analysis...</p>
+    </div>
+
+    <div class="ai-card">
+        <div class="ai-card-icon">🔍</div>
+        <h3>Detected Issues</h3>
+        <ul id="aiIssues"></ul>
+    </div>
+
+    <div class="ai-card">
+        <div class="ai-card-icon">🛠️</div>
+        <h3>Diagnostic Tools Used</h3>
+        <p id="toolsUsed">Waiting for tools...</p>
+    </div>
+
+    <div class="ai-card">
+        <div class="ai-card-icon">⚡</div>
+        <h3>Agent Decision Process</h3>
+        <p id="decisionProcess">Waiting for decision...</p>
+    </div>
+
+    <div class="ai-card">
+        <div class="ai-card-icon">📋</div>
+        <h3>Agent Activity Log</h3>
+        <ul id="activityLog">
+            <li>Waiting for agent activity...</li>
+        </ul>
+    </div>
+
+    <div class="ai-card recommendation-card">
+        <div class="ai-card-icon">💡</div>
+        <h3>AI Recommendations</h3>
+        <ul id="aiRecommendations"></ul>
+    </div>
+
+</div>
+</section>
+
+    <section class="cards">
+
+        <div class="card">
+            <h3>Incoming Errors</h3>
+            <div class="value" id="errorsIn">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Outgoing Errors</h3>
+            <div class="value" id="errorsOut">0</div>
+        </div>
+
+    </section>
+
+    <div class="footer">
+        NetGuardian AI | Powered by Python & FastAPI
+    </div>
+
+
+<script>
+const ctx = document.getElementById("networkChart");
+
+const chart = new Chart(ctx, {
+    type: "line",
+    data: {
+        labels: [],
+        datasets: [
+            {
+                label: "Download (Mbps)",
+                borderWidth: 3,
+pointRadius: 0,
+pointHoverRadius: 5,
+fill: true,
+                data: [],
+                borderColor: "#38bdf8",
+                backgroundColor: "rgba(56,189,248,0.1)",
+                tension: 0.35
+            },
+            {
+               
+    label: "Upload (Mbps)",
+    borderWidth: 3,
+    pointRadius: 0,
+    pointHoverRadius: 5,
+    fill: true,
+    data: [],
+                borderColor: "#4ade80",
+                backgroundColor: "rgba(74,222,128,0.1)",
+                tension: 0.35
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: {
+    duration: 700,
+    easing: "easeOutQuart"
+},
+        scales: {
+            y: {
+    beginAtZero: true,
+    grid: {
+        color: "rgba(255,255,255,0.08)"
+    },
+    ticks: { color: "#94a3b8" }
+},
+            x: {
+    grid: {
+        color: "rgba(255,255,255,0.08)"
+    },
+    ticks: { color: "#94a3b8" }
+}
+        },
+        plugins: {
+            legend: {
+                labels: { color: "#ffffff" }
+            }
+        }
+    }
+});
+
+let previousStats = null;
+let previousTime = null;
+
+async function updateDashboard() {
+    try {
+        const response = await fetch("/network");
+
+        if (!response.ok) {
+            throw new Error("Network API error");
+        }
+
+        const stats = await response.json();
+        const currentTime = Date.now();
+
+        let uploadSpeed = 0;
+        let downloadSpeed = 0;
+
+        if (previousStats !== null) {
+            const elapsed = (currentTime - previousTime) / 1000;
+
+            uploadSpeed =
+                (stats.bytes_sent - previousStats.bytes_sent)
+                * 8 / elapsed / 1000000;
+
+            downloadSpeed =
+                (stats.bytes_received - previousStats.bytes_received)
+                * 8 / elapsed / 1000000;
+        }
+
+     document.getElementById("upload").textContent =
+    Math.max(0, uploadSpeed).toFixed(2) + " Mbps";
+
+document.getElementById("download").textContent =
+    Math.max(0, downloadSpeed).toFixed(2) + " Mbps";
+
+document.getElementById("received").textContent =
+    stats.packets_received.toLocaleString();
+
+const latency = stats.latency;
+
+document.getElementById("latency").textContent =
+    latency.status === "Connected"
+        ? latency.latency_ms + " ms"
+        : "Disconnected";
+const packetLoss = stats.packet_loss;
+
+document.getElementById("packetLoss").textContent =
+    packetLoss.status === "Connected"
+        ? packetLoss.packet_loss_percent + "%"
+        : "Disconnected";
+        // Network Quality Analysis
+let quality = "Excellent";
+
+if (latency.status !== "Connected") {
+    quality = "Disconnected";
+} else if (
+    latency.latency_ms > 150 ||
+    packetLoss.packet_loss_percent > 5
+) {
+    quality = "Poor";
+} else if (
+    latency.latency_ms > 80 ||
+    packetLoss.packet_loss_percent > 2
+) {
+    quality = "Fair";
+} else if (
+    latency.latency_ms > 40 ||
+    packetLoss.packet_loss_percent > 0
+) {
+    quality = "Good";
+}
+
+document.getElementById("networkQuality").textContent = quality;
+document.getElementById("sent").textContent =
+    stats.packets_sent.toLocaleString();
+        document.getElementById("errorsIn").textContent =
+            stats.errors_in;
+
+        document.getElementById("errorsOut").textContent =
+            stats.errors_out;
+
+        document.getElementById("status").textContent =
+            "● Connected";
+
+        const label = new Date().toLocaleTimeString();
+
+        chart.data.labels.push(label);
+        chart.data.datasets[0].data.push(downloadSpeed);
+        chart.data.datasets[1].data.push(uploadSpeed);
+
+        if (chart.data.labels.length > 20) {
+            chart.data.labels.shift();
+            chart.data.datasets.forEach(dataset => {
+                dataset.data.shift();
+            });
+        }
+
+        chart.update();
+
+        previousStats = stats;
+        previousTime = currentTime;
+
+    } catch (error) {
+        document.getElementById("status").textContent =
+            "● Disconnected";
+
+        console.error("Dashboard Error:", error);
+    }
+}
+
+updateDashboard();
+setInterval(updateDashboard, 1000);
+</script>
+</body>
+</html>
+<script>
+async function updateAIAnalysis() {
+    try {
+        const response = await fetch("/ai-analysis");
+        const report = await response.json();
+
+        document.getElementById("aiHealth").textContent =
+            report.health;
+
+        document.getElementById("aiMessage").textContent =
+            report.message;
+// Display Diagnostic Tools
+document.getElementById("toolsUsed").textContent =
+    report.tools_used.join(", ");
+
+// Display Agent Decision Process
+document.getElementById("decisionProcess").textContent =
+    report.decision_process;
+    const activityList = document.getElementById("activityLog");
+
+activityList.innerHTML = "";
+
+report.activity_log.forEach(item => {
+    const li = document.createElement("li");
+
+    li.textContent = `[${item.time}] ${item.event}`;
+
+    activityList.appendChild(li);
+});
+        const issuesList = document.getElementById("aiIssues");
+        issuesList.innerHTML = "";
+
+        report.issues_detected.forEach(issue => {
+            const li = document.createElement("li");
+            li.textContent = issue;
+            issuesList.appendChild(li);
+        });
+
+        const recommendationsList =
+            document.getElementById("aiRecommendations");
+
+        recommendationsList.innerHTML = "";
+
+        report.recommendations.forEach(item => {
+            const li = document.createElement("li");
+            li.textContent = item;
+            recommendationsList.appendChild(li);
+        });
+
+    } catch (error) {
+        document.getElementById("aiHealth").textContent =
+            "Analysis Unavailable";
+    }
+}
+async function updateTCPStatus() {
+    try {
+        const response = await fetch("/tcp-test");
+        const data = await response.json();
+
+        document.getElementById("tcpStatus").textContent =
+            data.status;
+
+        document.getElementById("tcpMessage").textContent =
+            data.status === "Connected"
+                ? "TCP connection successful!"
+                : data.error;
+
+    } catch (error) {
+        document.getElementById("tcpStatus").textContent =
+            "Unavailable";
+    }
+}
+
+async function updateUDPStatus() {
+    try {
+        const response = await fetch("/udp-test");
+        const data = await response.json();
+
+        document.getElementById("udpStatus").textContent =
+            data.status;
+
+        document.getElementById("udpMessage").textContent =
+            data.status === "Successful"
+                ? "UDP communication successful!"
+                : data.error;
+
+    } catch (error) {
+        document.getElementById("udpStatus").textContent =
+            "Unavailable";
+    }
+}
+let activityChart;
+
+function createActivityChart() {
+    const ctx = document.getElementById("activityChart");
+
+    if (!ctx) return;
+
+    activityChart = new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: [],
+            datasets: [
+                {
+                    label: "TCP Sent",
+                    data: [],
+                    borderColor: "#38bdf8",
+                    backgroundColor: "rgba(56, 189, 248, 0.15)",
+                    tension: 0.4
+                },
+                {
+                    label: "UDP Sent",
+                    data: [],
+                    borderColor: "#c084fc",
+                    backgroundColor: "rgba(192, 132, 252, 0.15)",
+                    tension: 0.4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { color: "#cbd5e1" }
+                },
+                x: {
+                    ticks: { color: "#cbd5e1" }
+                }
+            },
+            plugins: {
+                legend: {
+                    labels: { color: "#ffffff" }
+                }
+            }
+        }
+    });
+}
+async function updatePerformanceScore() {
+    try {
+        const response = await fetch("/network");
+        const data = await response.json();
+
+        const latency = data.latency.latency_ms;
+        const packetLoss = data.packet_loss.packet_loss_percent;
+
+        let latencyScore = 100;
+
+        if (latency > 200) {
+            latencyScore = 20;
+        } else if (latency > 100) {
+            latencyScore = 40;
+        } else if (latency > 50) {
+            latencyScore = 60;
+        } else if (latency > 20) {
+            latencyScore = 80;
+        }
+
+        const lossScore = Math.max(0, 100 - packetLoss * 10);
+
+        const score = Math.round(
+            (latencyScore * 0.6) + (lossScore * 0.4)
+        );
+
+        let status = "Excellent";
+        let color = "#4ade80";
+
+        if (score < 50) {
+            status = "Poor";
+            color = "#f87171";
+        } else if (score < 75) {
+            status = "Fair";
+            color = "#facc15";
+        } else if (score < 90) {
+            status = "Good";
+            color = "#38bdf8";
+        }
+
+        document.getElementById("performanceScore").textContent = score;
+        document.getElementById("performanceScore").style.color = color;
+
+        document.getElementById("performanceFill").style.width = score + "%";
+        document.getElementById("performanceFill").style.background = color;
+
+        document.getElementById("performanceStatus").textContent =
+            status + " | Latency: " + latency.toFixed(2) +
+            " ms | Packet Loss: " + packetLoss + "%";
+
+    } catch (error) {
+        console.error("Performance Score Error:", error);
+    }
+}
+async function updateProtocolStats() {
+    try {
+        const response = await fetch("/protocol-stats");
+        const data = await response.json();
+
+        document.getElementById("tcpSent").textContent = data.tcp.sent;
+        document.getElementById("tcpReceived").textContent = data.tcp.received;
+        document.getElementById("tcpFailed").textContent = data.tcp.failed;
+
+        document.getElementById("udpSent").textContent = data.udp.sent;
+        document.getElementById("udpReceived").textContent = data.udp.received;
+        document.getElementById("udpFailed").textContent = data.udp.failed;
+
+        document.getElementById("totalSent").textContent = data.total_sent;
+        document.getElementById("totalReceived").textContent = data.total_received;
+        document.getElementById("totalFailed").textContent = data.total_failed;
+if (activityChart) {
+    const time = new Date().toLocaleTimeString();
+
+    activityChart.data.labels.push(time);
+
+    activityChart.data.datasets[0].data.push(data.tcp.sent);
+    activityChart.data.datasets[1].data.push(data.udp.sent);
+
+    if (activityChart.data.labels.length > 10) {
+        activityChart.data.labels.shift();
+
+        activityChart.data.datasets.forEach(dataset => {
+            dataset.data.shift();
+        });
+    }
+
+    activityChart.update();
+}
+    } catch (error) {
+        console.error("Protocol Stats Error:", error);
+    }
+}
+updateAIAnalysis();
+setInterval(updateAIAnalysis, 5000);
+updateTCPStatus();
+setInterval(updateTCPStatus, 5000);
+updateUDPStatus();
+setInterval(updateUDPStatus, 5000);
+createActivityChart();
+updateProtocolStats();
+setInterval(updateProtocolStats, 5000);
+updatePerformanceScore();
+setInterval(updatePerformanceScore, 5000);
+</script>
+</body>
+</html>
